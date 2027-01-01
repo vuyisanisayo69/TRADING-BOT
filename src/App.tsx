@@ -645,16 +645,22 @@ export default function App() {
       ? mt5Status.eaReportedCandles.M5 || []
       : [];
   const currentM15Candles = useMemo(
-    () => resampleCandles(currentM5Candles, 15, 5),
-    [currentM5Candles]
+    () => environment === 'MT5_DEMO' && isMatchingMt5Symbol
+      ? mt5Status.eaReportedCandles.M15 || []
+      : resampleCandles(currentM5Candles, 15, 5),
+    [environment, isMatchingMt5Symbol, mt5Status.eaReportedCandles, currentM5Candles]
   );
   const currentH1Candles = useMemo(
-    () => resampleCandles(currentM5Candles, 60, 5),
-    [currentM5Candles]
+    () => environment === 'MT5_DEMO' && isMatchingMt5Symbol
+      ? mt5Status.eaReportedCandles.H1 || []
+      : resampleCandles(currentM5Candles, 60, 5),
+    [environment, isMatchingMt5Symbol, mt5Status.eaReportedCandles, currentM5Candles]
   );
   const currentH4Candles = useMemo(
-    () => resampleCandles(currentM5Candles, 240, 5),
-    [currentM5Candles]
+    () => environment === 'MT5_DEMO' && isMatchingMt5Symbol
+      ? mt5Status.eaReportedCandles.H4 || []
+      : resampleCandles(currentM5Candles, 240, 5),
+    [environment, isMatchingMt5Symbol, mt5Status.eaReportedCandles, currentM5Candles]
   );
 
   const activeDisplayCandles = useMemo(() => {
