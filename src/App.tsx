@@ -16,6 +16,7 @@ import { AlertToastStack, type AlertToast } from './components/AlertToastStack.t
 import type { ActivePosition, PendingOrder } from './components/PositionsAndOrders.tsx';
 import { useAuth } from './contexts/AuthContext.tsx';
 import { useConnectionStatus } from './hooks/useConnectionStatus.ts';
+import { useLocalMt5Bridge } from './hooks/useLocalMt5Bridge.ts';
 import { usePersistentSettings } from './hooks/usePersistentSettings.ts';
 import {
   loadUserFirestoreWorkspace,
@@ -140,10 +141,17 @@ export default function App() {
     setMt5Profile,
   } = usePersistentSettings();
 
-  const { health, mt5Status, refreshConnections } = useConnectionStatus(
+  const { health, mt5Status, setMt5Status, refreshConnections } = useConnectionStatus(
     environment,
     user?.uid
   );
+  const [localPairingToken, setLocalPairingToken] = useState('');
+  const localMt5Bridge = useLocalMt5Bridge({
+    enabled: environment === 'MT5_DEMO' && Boolean(user),
+    uid: user?.uid,
+    pairingToken: localPairingToken,
+    setMt5Status,
+  });
 
   // Primary Navigation & Modals
   const [activeTab, setActiveTab] = useState<PrimaryTab>('terminal');
@@ -1762,6 +1770,8 @@ export default function App() {
             onSaveMt5Profile={handleSaveMt5Profile}
             onDisconnectMt5={handleDisconnectMt5}
             onOpenSignIn={() => setIsSignInModalOpen(true)}
+            localPairingToken={localPairingToken}
+            onChangeLocalPairingToken={setLocalPairingToken}
           />
         )}
       </main>
