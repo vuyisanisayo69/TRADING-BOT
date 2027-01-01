@@ -1534,14 +1534,12 @@ export default function App() {
   );
 
   const handleDisconnectMt5 = useCallback(async () => {
-    const token = await getIdToken();
-    if (!token) return;
-    await fetch('/api/mt5-demo/disconnect', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    await refreshConnections();
-  }, [getIdToken, refreshConnections]);
+    // Clearing the in-memory pairing token closes the local browser socket. No remote broker action occurs.
+    setLocalPairingToken('');
+    setMt5Status(prev => ({...prev,connected:false,status:'DISCONNECTED',eaReportedAccount:null,
+      eaReportedPositions:[],eaReportedSymbols:{},eaReportedCandles:{M1:[],M5:[],M15:[],H1:[],H4:[]},
+      liveTradingEnabled:false,statusMessage:'Local MT5 Demo bridge disconnected by user.'}));
+  }, [setMt5Status]);
 
   const activeAlertsCount = alerts.filter((a) => a.status === 'ACTIVE').length;
   const isEmergencyHalted =
