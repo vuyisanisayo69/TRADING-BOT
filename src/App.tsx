@@ -146,7 +146,7 @@ export default function App() {
     user?.uid
   );
   const [localPairingToken, setLocalPairingToken] = useState('');
-  const localMt5Bridge = useLocalMt5Bridge({
+  useLocalMt5Bridge({
     enabled: environment === 'MT5_DEMO' && Boolean(user),
     uid: user?.uid,
     pairingToken: localPairingToken,
