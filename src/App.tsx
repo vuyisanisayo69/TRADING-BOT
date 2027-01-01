@@ -1525,24 +1525,12 @@ export default function App() {
 
   // Save MT5 Demo Non-Secret Profile
   const handleSaveMt5Profile = useCallback(
-    async (profile: MT5AccountProfile, rotateToken = false): Promise<string | null> => {
+    async (profile: MT5AccountProfile, _rotateToken = false): Promise<string | null> => {
+      // Profile metadata remains local/user-preference data. Local EA secrets are managed only on the Windows bridge.
       setMt5Profile(profile);
-      const token = await getIdToken();
-      if (!token) return null;
-      const res = await fetch('/api/mt5-demo/config', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ ...profile, rotateToken }),
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      await refreshConnections();
-      return data.bridgeToken || null;
+      return null;
     },
-    [getIdToken, setMt5Profile, refreshConnections]
+    [setMt5Profile]
   );
 
   const handleDisconnectMt5 = useCallback(async () => {
