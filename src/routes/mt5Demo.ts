@@ -121,15 +121,17 @@ mt5DemoRouter.post('/config', requireAuth, async (req: AuthRequest, res) => {
       accountCurrency: String(body.accountCurrency || 'USD').slice(0, 10),
       leverage: Math.max(1, Math.min(2000, Number(body.leverage) || 100)),
     };
-    const token = body.rotateToken === true || data._newToken ? newToken() : null;
-    const update: any = { profile, updatedAt: Date.now() };
-    if (token) {
-      update.bridgeTokenHash = hashToken(token);
-      update.bridgeTokenPreview = `${token.slice(0, 18)}...`;
-    }
+    // Return a fresh one-time token on every save; only its SHA-256 hash is stored.
+    const token = newToken();
+    const update: any = {
+      profile,
+      updatedAt: Date.now(),
+      bridgeTokenHash: hashToken(token),
+      bridgeTokenPreview: `${token.slice(0, 18)}...`,
+    };
     await ref.set(update, { merge: true });
     const next = { ...data, ...update };
-    res.json({ ...publicStatus(next, baseUrl(req)), ...(token ? { bridgeToken: token } : {}) });
+    res.json({ ...publicStatus(next, baseUrl(req)), bridgeToken: token });
   } catch (error) {
     console.error('MT5 config save failed:', error);
     res.status(503).json({ error: 'MT5 bridge configuration storage unavailable.' });
