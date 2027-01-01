@@ -14,6 +14,11 @@ const allowedOrigins = new Set(String(process.env.ALLOWED_ORIGINS || '').split('
 let latest = null;
 let lastHeartbeatAt = 0;
 const clients = new Set();
+const heartbeatWindows = new Map();
+if (!validHash(eaHash) || !validHash(pairHash)) {
+  console.error('Set EA_TOKEN_SHA256 and WS_PAIR_TOKEN_SHA256 in local .env before starting.');
+  process.exit(1);
+}
 
 function validHash(value) { return /^[a-f0-9]{64}$/.test(value); }
 function hash(value) { return crypto.createHash('sha256').update(value, 'utf8').digest('hex'); }
@@ -51,8 +56,9 @@ function sanitize(payload) {
     if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !p.id || typeof p.symbol !== 'string' ||
         !['LONG','SHORT'].includes(p.side) || !positive(p.lots) || !positive(p.entryPrice)) return [];
     return [{ id:p.id.slice(0,64), symbol:p.symbol.slice(0,24), side:p.side, lots:p.lots, entryPrice:p.entryPrice,
-      currentPrice:finite(p.currentPrice)?p.currentPrice:undefined, stopLoss:finite(p.stopLoss)?p.stopLoss:0,
-      takeProfit:finite(p.takeProfit)?p.takeProfit:0, unrealizedPnL:finite(p.unrealizedPnL)?p.unrealizedPnL:undefined,
+      currentPrice:finite(p.currentPrice)?p.currentPrice:p.entryPrice, stopLoss:finite(p.stopLoss)?p.stopLoss:0,
+      takeProfit:finite(p.takeProfit)?p.takeProfit:0, unrealizedPnL:finite(p.unrealizedPnL)?p.unrealizedPnL:0,
+      unrealizedPnLPercent:finite(p.unrealizedPnLPercent)?p.unrealizedPnLPercent:0,
       openTime:positive(p.openTime)?p.openTime:Date.now() }];
   });
   return {
@@ -90,6 +96,14 @@ const httpServer = http.createServer((req,res) => {
   if (!safeHashEqual(hash(supplied), eaHash)) {
     res.writeHead(401, {'content-type':'application/json'}); return res.end('{"error":"Unauthorized"}');
   }
+  const tokenKey = hash(supplied);
+  const now = Date.now();
+  const window = heartbeatWindows.get(tokenKey);
+  if (window && now - window.startedAt < 10000 && window.count >= 10) {
+    res.writeHead(429, {'retry-after':'2'}); return res.end('Rate limit exceeded');
+  }
+  if (!window || now - window.startedAt >= 10000) heartbeatWindows.set(tokenKey,{startedAt:now,count:1});
+  else window.count += 1;
   let size = 0; const chunks = [];
   req.on('data', chunk => {
     size += chunk.length;
@@ -128,7 +142,3 @@ wsServer.on('connection', ws => {
 setInterval(() => {
   if (latest && Date.now()-lastHeartbeatAt > TTL) broadcast();
 }, 1000).unref();
-if (!validHash(eaHash) || !validHash(pairHash)) {
-  console.error('Set EA_TOKEN_SHA256 and WS_PAIR_TOKEN_SHA256 in local .env before starting.');
-  process.exitCode = 1;
-}
