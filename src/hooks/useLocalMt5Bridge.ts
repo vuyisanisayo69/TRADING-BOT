@@ -30,7 +30,11 @@ export function useLocalMt5Bridge(params: {
   useEffect(() => {
     if (!enabled || !uid || pairingToken.trim().length < 20) {
       setConnected(false);
-      setMessage(!enabled ? 'Switch to MT5 Demo to connect the local bridge' : 'Enter the browser pairing token in Settings');
+      const detail = !enabled ? 'Switch to MT5 Demo to connect the local bridge' : 'Enter the browser pairing token in Settings';
+      setMessage(detail);
+      if (enabled && uid) setMt5Status(prev => ({...prev,connected:false,status:'DISCONNECTED',
+        eaReportedAccount:null,eaReportedPositions:[],eaReportedSymbols:{},eaReportedCandles:EMPTY_CANDLES,
+        bridgeEndpoint:'http://127.0.0.1:47820/heartbeat',liveTradingEnabled:false,statusMessage:detail}));
       return;
     }
     let disposed = false;
