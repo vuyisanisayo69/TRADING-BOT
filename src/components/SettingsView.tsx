@@ -37,6 +37,8 @@ interface SettingsViewProps {
   onSaveMt5Profile: (profile: MT5AccountProfile, rotateToken?: boolean) => Promise<string | null>;
   onDisconnectMt5: () => Promise<void>;
   onOpenSignIn: () => void;
+  localPairingToken: string;
+  onChangeLocalPairingToken: (token: string) => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -49,6 +51,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onSaveMt5Profile,
   onDisconnectMt5,
   onOpenSignIn,
+  localPairingToken,
+  onChangeLocalPairingToken,
 }) => {
   const { user } = useAuth();
   const [mt5Form, setMt5Form] = useState<MT5AccountProfile>(mt5Status.profile);
@@ -591,6 +595,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           )}
         </div>
 
+        <div className="p-3 rounded-lg bg-[#111728] border border-cyan-900/60 space-y-2">
+          <div className="text-[11px] font-bold text-cyan-200">LOCAL WINDOWS BRIDGE PAIRING</div>
+          <label className="block text-[10px] text-slate-400">BROWSER PAIRING TOKEN (kept in this tab only)</label>
+          <input type="password" autoComplete="off" value={localPairingToken}
+            onChange={(e) => onChangeLocalPairingToken(e.target.value)}
+            placeholder="Paste browser pairing token generated on your Windows PC"
+            className="w-full bg-[#131b2e] border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500" />
+          <p className="text-[10px] text-slate-400">The bridge must run on this same PC. Add this page's exact origin to ALLOWED_ORIGINS in .env. EA endpoint: http://127.0.0.1:47820/heartbeat.</p>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
