@@ -53,7 +53,7 @@ function sanitize(payload) {
     candles[tf] = [...byTime.values()].sort((a,b)=>a.time-b.time).slice(-200);
   }
   const positions = (Array.isArray(payload.positions) ? payload.positions : []).slice(0,100).flatMap(p => {
-    if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !p.id || typeof p.symbol !== 'string' ||
+    if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !p.id || typeof p.symbol !== 'string' || !/^[A-Z0-9._/\\-]{2,24}$/i.test(p.symbol) ||
         !['LONG','SHORT'].includes(p.side) || !positive(p.lots) || !positive(p.entryPrice)) return [];
     return [{ id:p.id.slice(0,64), symbol:p.symbol.slice(0,24), side:p.side, lots:p.lots, entryPrice:p.entryPrice,
       currentPrice:finite(p.currentPrice)?p.currentPrice:p.entryPrice, stopLoss:finite(p.stopLoss)?p.stopLoss:0,
@@ -70,7 +70,14 @@ function sanitize(payload) {
     balance: finite(payload.balance)?payload.balance:null, equity: finite(payload.equity)?payload.equity:null,
     freeMargin: finite(payload.freeMargin)?payload.freeMargin:null, marginLevel: finite(payload.marginLevel)?payload.marginLevel:null,
     serverTime: typeof payload.serverTime === 'string' ? payload.serverTime.slice(0,40) : null,
-    symbols, positions, pendingOrders: Array.isArray(payload.pendingOrders) ? payload.pendingOrders.slice(0,100) : [],
+    symbols, positions, pendingOrders: (Array.isArray(payload.pendingOrders) ? payload.pendingOrders : []).slice(0,100).flatMap(o => {
+      if (!o || typeof o !== 'object' || typeof o.id !== 'string' || typeof o.symbol !== 'string' ||
+          !/^[A-Z0-9._/\\-]{2,24}$/i.test(o.symbol) || !['LONG','SHORT'].includes(o.side) ||
+          !positive(o.lots) || !positive(o.targetPrice)) return [];
+      return [{id:o.id.slice(0,64),symbol:o.symbol.slice(0,24),side:o.side,lots:o.lots,targetPrice:o.targetPrice,
+        stopLoss:finite(o.stopLoss)?o.stopLoss:0,takeProfit:finite(o.takeProfit)?o.takeProfit:0,
+        createdAt:positive(o.createdAt)?o.createdAt:Date.now()}];
+    }),
     candles
   };
 }
