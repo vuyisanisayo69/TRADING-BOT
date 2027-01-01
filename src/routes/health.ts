@@ -25,7 +25,7 @@ healthRouter.get('/', async (_req, res) => {
     geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
     cloudSqlReady,
     cloudSqlError,
-    mt5EaConnected: isAnyMt5EaConnected(),
+    mt5EaConnected: await isAnyMt5EaConnected(),
     liveTradingEnabled: false,
     service: 'Apex Trader AI Backend',
   });
