@@ -18,6 +18,8 @@ const INITIAL_MT5_STATUS: MT5DemoBridgeStatus = {
   eaReportedAccount: null,
   eaReportedPositions: [],
   eaReportedSymbols: {},
+  dashboardSymbol: 'XAU/USD',
+  eaReportedCandles: { M1: [], M5: [], M15: [], H1: [], H4: [] },
   statusMessage: 'Disconnected. No MetaTrader 5 Demo EA heartbeat detected.',
 };
 
