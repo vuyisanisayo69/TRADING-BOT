@@ -1,0 +1,9 @@
+{
+  "name": "apex-local-mt5-bridge",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node src/index.mjs", "check": "node --check src/index.mjs" },
+  "dependencies": { "ws": "^8.18.0" }
+}
