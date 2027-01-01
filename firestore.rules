@@ -186,7 +186,6 @@ service cloud.firestore {
           && request.resource.data.createdAtMs == resource.data.createdAtMs;
         allow delete: if isOwner(userId) && isValidId(ticketId);
       }
-    }
 
       // Local MT5 Demo bridge snapshots are written only by the signed-in browser SDK.
       // The local bridge itself has no Firebase credentials or server-side Firestore access.
@@ -223,6 +222,8 @@ service cloud.firestore {
           && !('brokerPassword' in request.resource.data);
         allow delete: if isOwner(userId);
       }
+
+    }
 
     // Deny everything else by default
     match /{document=**} {
