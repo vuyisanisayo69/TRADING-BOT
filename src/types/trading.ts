@@ -63,6 +63,7 @@ export interface MT5DemoBridgeStatus {
   eaReportedPositions: ActivePosition[];
   eaReportedSymbols: Record<string, { bid: number; ask: number; spreadPoints: number; timestamp?: number }>;
   dashboardSymbol: string;
+  bridgeTokenPreview?: string;
   eaReportedCandles: Record<TimeframeCode, Array<{ time: number; open: number; high: number; low: number; close: number; volume: number }>>;
   statusMessage: string;
 }
