@@ -15,10 +15,16 @@ Copy-Item .env.example .env
 Generate two independent random tokens and their SHA-256 hashes:
 
 ```powershell
-$ea = "apex-ea-" + [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).ToLower()
-$pair = "apex-browser-" + [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).ToLower()
-$eaHash = ( [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($ea))) ).ToLower()
-$pairHash = ( [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($pair))) ).ToLower()
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$eaBytes = New-Object byte[] 32
+$pairBytes = New-Object byte[] 32
+$rng.GetBytes($eaBytes); $rng.GetBytes($pairBytes)
+$ea = "apex-ea-" + ([BitConverter]::ToString($eaBytes) -replace '-','').ToLower()
+$pair = "apex-browser-" + ([BitConverter]::ToString($pairBytes) -replace '-','').ToLower()
+$sha = [Security.Cryptography.SHA256]::Create()
+$eaHash = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($ea))) -replace '-',''
+$pairHash = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($pair))) -replace '-',''
+$eaHash = $eaHash.ToLower(); $pairHash = $pairHash.ToLower()
 "EA token (paste into MT5 InpDashboardToken): $ea"
 "Browser pairing token (paste into Apex Settings): $pair"
 "EA_TOKEN_SHA256=$eaHash"
