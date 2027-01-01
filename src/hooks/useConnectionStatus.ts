@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { testFirestoreConnection } from '../lib/firebase.ts';
+import { auth, testFirestoreConnection } from '../lib/firebase.ts';
 import type {
   ConnectionHealthSnapshot,
   MT5DemoBridgeStatus,
@@ -41,9 +41,14 @@ export function useConnectionStatus(
     try {
       const [healthRes, mt5Res, fsResult] = await Promise.all([
         fetch('/api/health', { cache: 'no-store' }),
-        fetch(`/api/mt5-demo/status?uid=${encodeURIComponent(uid || 'guest')}`, {
-          cache: 'no-store',
-        }),
+        (async () => {
+          const idToken = await auth.currentUser?.getIdToken();
+          if (!idToken) return new Response(null, { status: 401 });
+          return fetch('/api/mt5-demo/status', {
+            cache: 'no-store',
+            headers: { Authorization: `Bearer ${idToken}` },
+          });
+        })(),
         testFirestoreConnection(),
       ]);
 
