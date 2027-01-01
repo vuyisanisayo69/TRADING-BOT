@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import { doc, setDoc } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase.ts';
 import type { MT5DemoBridgeStatus } from '../types/trading.ts';
@@ -18,7 +19,7 @@ export function useLocalMt5Bridge(params: {
   enabled: boolean;
   uid?: string;
   pairingToken: string;
-  setMt5Status: React.Dispatch<React.SetStateAction<MT5DemoBridgeStatus>>;
+  setMt5Status: Dispatch<SetStateAction<MT5DemoBridgeStatus>>;
 }) {
   const {enabled,uid,pairingToken,setMt5Status} = params;
   const [connected,setConnected] = useState(false);
