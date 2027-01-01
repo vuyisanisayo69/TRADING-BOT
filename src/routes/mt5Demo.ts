@@ -93,10 +93,9 @@ export async function isAnyMt5EaConnected(): Promise<boolean> {
 }
 export const mt5DemoRouter = Router();
 
-mt5DemoRouter.get('/status', async (req, res) => {
+mt5DemoRouter.get('/status', requireAuth, async (req: AuthRequest, res) => {
   try {
-    const uid = String(req.query.uid || 'guest').slice(0, 128);
-    const { data } = await getRecord(uid);
+    const { data } = await getRecord(req.user!.uid);
     res.json(publicStatus(data, baseUrl(req)));
   } catch (error) {
     console.error('MT5 status read failed:', error);
