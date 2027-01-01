@@ -146,8 +146,23 @@ export const chartIntelligenceReports = pgTable('chart_intelligence_reports', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
+export const mt5DemoBridges = pgTable('mt5_demo_bridges', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id')
+    .references(() => users.id)
+    .notNull()
+    .unique(),
+  bridgeTokenHash: text('bridge_token_hash').notNull().unique(),
+  bridgeTokenPreview: text('bridge_token_preview').notNull(),
+  profileJson: jsonb('profile_json').notNull(),
+  revokedAt: timestamp('revoked_at'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
 export const usersRelations = relations(users, ({ one, many }) => ({
   tradingConfig: one(tradingConfigs),
+  mt5DemoBridge: one(mt5DemoBridges),
   priceAlerts: many(priceAlerts),
   positions: many(positions),
   tradeHistory: many(tradeHistory),
@@ -201,6 +216,13 @@ export const chatMessagesRelations = relations(chatMessages, ({ one }) => ({
 export const chartIntelligenceReportsRelations = relations(chartIntelligenceReports, ({ one }) => ({
   user: one(users, {
     fields: [chartIntelligenceReports.userId],
+    references: [users.id],
+  }),
+}));
+
+export const mt5DemoBridgesRelations = relations(mt5DemoBridges, ({ one }) => ({
+  user: one(users, {
+    fields: [mt5DemoBridges.userId],
     references: [users.id],
   }),
 }));

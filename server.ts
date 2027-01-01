@@ -23,6 +23,7 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = Number.parseInt(process.env.PORT || '3000', 10);
 
+app.use('/api/mt5-demo/heartbeat', express.json({ limit: '512kb' }));
 app.use(express.json({ limit: '15mb' }));
 
 // Modular REST API Routes

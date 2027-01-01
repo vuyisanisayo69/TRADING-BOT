@@ -1,8 +1,9 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, isNull } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
   chartIntelligenceReports,
   chatMessages,
+  mt5DemoBridges,
   positions,
   priceAlerts,
   tradeHistory,
@@ -410,5 +411,111 @@ export async function getChartIntelligenceReports(userId: number) {
   } catch (error) {
     console.error('Database query failed (getChartIntelligenceReports):', error);
     throw new Error('Failed to load Chart Intelligence history.', { cause: error });
+  }
+}
+
+export async function getMt5BridgeByUserId(userId: number) {
+  try {
+    const [row] = await db
+      .select()
+      .from(mt5DemoBridges)
+      .where(eq(mt5DemoBridges.userId, userId));
+    return row ?? null;
+  } catch (error) {
+    console.error('Database query failed (getMt5BridgeByUserId):', error);
+    throw new Error('Failed to load MT5 Demo bridge record.', { cause: error });
+  }
+}
+
+export async function upsertMt5BridgeRecord(params: {
+  userId: number;
+  profileJson: unknown;
+  bridgeTokenHash: string;
+  bridgeTokenPreview: string;
+  clearRevoked?: boolean;
+}) {
+  try {
+    const now = new Date();
+    const [row] = await db
+      .insert(mt5DemoBridges)
+      .values({
+        userId: params.userId,
+        profileJson: params.profileJson,
+        bridgeTokenHash: params.bridgeTokenHash,
+        bridgeTokenPreview: params.bridgeTokenPreview,
+        revokedAt: null,
+        updatedAt: now,
+      })
+      .onConflictDoUpdate({
+        target: mt5DemoBridges.userId,
+        set: {
+          profileJson: params.profileJson,
+          bridgeTokenHash: params.bridgeTokenHash,
+          bridgeTokenPreview: params.bridgeTokenPreview,
+          ...(params.clearRevoked ? { revokedAt: null } : {}),
+          updatedAt: now,
+        },
+      })
+      .returning();
+    return row;
+  } catch (error) {
+    console.error('Database query failed (upsertMt5BridgeRecord):', error);
+    throw new Error('Failed to save MT5 Demo bridge configuration.', { cause: error });
+  }
+}
+
+export async function updateMt5BridgeProfile(userId: number, profileJson: unknown) {
+  try {
+    const [row] = await db
+      .update(mt5DemoBridges)
+      .set({
+        profileJson,
+        updatedAt: new Date(),
+      })
+      .where(eq(mt5DemoBridges.userId, userId))
+      .returning();
+    return row ?? null;
+  } catch (error) {
+    console.error('Database query failed (updateMt5BridgeProfile):', error);
+    throw new Error('Failed to update MT5 Demo bridge profile.', { cause: error });
+  }
+}
+
+export async function getMt5BridgeByTokenHash(tokenHash: string) {
+  try {
+    const [row] = await db
+      .select({
+        id: mt5DemoBridges.id,
+        userId: mt5DemoBridges.userId,
+        uid: users.uid,
+        bridgeTokenHash: mt5DemoBridges.bridgeTokenHash,
+        bridgeTokenPreview: mt5DemoBridges.bridgeTokenPreview,
+        profileJson: mt5DemoBridges.profileJson,
+        revokedAt: mt5DemoBridges.revokedAt,
+      })
+      .from(mt5DemoBridges)
+      .innerJoin(users, eq(mt5DemoBridges.userId, users.id))
+      .where(and(eq(mt5DemoBridges.bridgeTokenHash, tokenHash), isNull(mt5DemoBridges.revokedAt)));
+    return row ?? null;
+  } catch (error) {
+    console.error('Database query failed (getMt5BridgeByTokenHash):', error);
+    throw new Error('Failed to verify MT5 Demo bridge token.', { cause: error });
+  }
+}
+
+export async function revokeMt5BridgeToken(userId: number) {
+  try {
+    const [row] = await db
+      .update(mt5DemoBridges)
+      .set({
+        revokedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(mt5DemoBridges.userId, userId))
+      .returning();
+    return row ?? null;
+  } catch (error) {
+    console.error('Database query failed (revokeMt5BridgeToken):', error);
+    throw new Error('Failed to revoke MT5 Demo bridge token.', { cause: error });
   }
 }

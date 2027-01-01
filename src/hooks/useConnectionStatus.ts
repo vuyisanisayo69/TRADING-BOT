@@ -72,6 +72,8 @@ export function useConnectionStatus(
       if (mt5Res.ok) {
         const bridge = await mt5Res.json();
         setMt5Status(bridge);
+      } else if (mt5Res.status === 401) {
+        setMt5Status(INITIAL_MT5_STATUS);
       }
     } catch {
       setBackendOk(false);

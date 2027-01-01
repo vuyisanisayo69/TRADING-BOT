@@ -18,6 +18,13 @@ healthRouter.get('/', async (_req, res) => {
     cloudSqlError = err?.message || 'Cloud SQL health probe failed';
   }
 
+  let mt5EaConnected = false;
+  try {
+    mt5EaConnected = isAnyMt5EaConnected();
+  } catch {
+    mt5EaConnected = false;
+  }
+
   res.json({
     status: 'ok',
     timestamp: Date.now(),
@@ -25,7 +32,7 @@ healthRouter.get('/', async (_req, res) => {
     geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
     cloudSqlReady,
     cloudSqlError,
-    mt5EaConnected: await isAnyMt5EaConnected(),
+    mt5EaConnected,
     liveTradingEnabled: false,
     service: 'Apex Trader AI Backend',
   });
