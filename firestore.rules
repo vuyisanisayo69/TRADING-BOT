@@ -188,6 +188,42 @@ service cloud.firestore {
       }
     }
 
+      // Local MT5 Demo bridge snapshots are written only by the signed-in browser SDK.
+      // The local bridge itself has no Firebase credentials or server-side Firestore access.
+      match /mt5Bridge/{docId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.environment == 'MT5_DEMO'
+          && request.resource.data.accountType == 'DEMO'
+          && request.resource.data.liveTradingEnabled == false
+          && request.resource.data.updatedAt is number
+          && !('bridgeToken' in request.resource.data)
+          && !('brokerPassword' in request.resource.data)
+          && (docId == 'state'
+            ? request.resource.data.symbols is map
+              && request.resource.data.symbols.size() <= 25
+            : docId == 'positions'
+              && request.resource.data.positions is list
+              && request.resource.data.positions.size() <= 50);
+        allow delete: if isOwner(userId);
+      }
+
+      match /mt5Candles/{candleKey} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.environment == 'MT5_DEMO'
+          && request.resource.data.accountType == 'DEMO'
+          && request.resource.data.liveTradingEnabled == false
+          && request.resource.data.symbol is string
+          && request.resource.data.timeframe in ['M1', 'M5', 'M15', 'H1', 'H4']
+          && request.resource.data.candles is list
+          && request.resource.data.candles.size() <= 200
+          && request.resource.data.updatedAt is number
+          && !('bridgeToken' in request.resource.data)
+          && !('brokerPassword' in request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
     // Deny everything else by default
     match /{document=**} {
       allow read, write: if false;
