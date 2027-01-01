@@ -637,9 +637,12 @@ export default function App() {
   }, [soundEnabled]);
 
   // Multi-Timeframe Candles (empty when in MT5 Demo without an EA feed)
+  const isMatchingMt5Symbol = mt5Status.connected && selectedSymbol === mt5Status.dashboardSymbol;
   const currentM5Candles =
-    environment === 'SIMULATION' || mt5Status.connected
+    environment === 'SIMULATION'
       ? candleStore[selectedSymbol] || []
+      : isMatchingMt5Symbol
+      ? mt5Status.eaReportedCandles.M5 || []
       : [];
   const currentM15Candles = useMemo(
     () => resampleCandles(currentM5Candles, 15, 5),
@@ -655,6 +658,10 @@ export default function App() {
   );
 
   const activeDisplayCandles = useMemo(() => {
+    if (environment === 'MT5_DEMO') {
+      if (!isMatchingMt5Symbol) return [];
+      return mt5Status.eaReportedCandles[timeframe as keyof typeof mt5Status.eaReportedCandles] || [];
+    }
     switch (timeframe) {
       case 'M15':
         return currentM15Candles;
@@ -667,7 +674,7 @@ export default function App() {
       default:
         return currentM5Candles;
     }
-  }, [timeframe, currentM5Candles, currentM15Candles, currentH1Candles, currentH4Candles]);
+  }, [environment, isMatchingMt5Symbol, mt5Status.eaReportedCandles, timeframe, currentM5Candles, currentM15Candles, currentH1Candles, currentH4Candles]);
 
   // Trading Signal Engine
   const currentSignal: TradingSignal = useMemo(() => {
