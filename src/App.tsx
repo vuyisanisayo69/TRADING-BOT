@@ -16,6 +16,7 @@ import { AlertToastStack, type AlertToast } from './components/AlertToastStack.t
 import type { ActivePosition, PendingOrder } from './components/PositionsAndOrders.tsx';
 import { useAuth } from './contexts/AuthContext.tsx';
 import { useConnectionStatus } from './hooks/useConnectionStatus.ts';
+import { useLocalMt5Bridge } from './hooks/useLocalMt5Bridge.ts';
 import { usePersistentSettings } from './hooks/usePersistentSettings.ts';
 import {
   loadUserFirestoreWorkspace,
@@ -140,10 +141,17 @@ export default function App() {
     setMt5Profile,
   } = usePersistentSettings();
 
-  const { health, mt5Status, refreshConnections } = useConnectionStatus(
+  const { health, mt5Status, setMt5Status, refreshConnections } = useConnectionStatus(
     environment,
     user?.uid
   );
+  const [localPairingToken, setLocalPairingToken] = useState('');
+  useLocalMt5Bridge({
+    enabled: environment === 'MT5_DEMO' && Boolean(user),
+    uid: user?.uid,
+    pairingToken: localPairingToken,
+    setMt5Status,
+  });
 
   // Primary Navigation & Modals
   const [activeTab, setActiveTab] = useState<PrimaryTab>('terminal');
@@ -1517,35 +1525,21 @@ export default function App() {
 
   // Save MT5 Demo Non-Secret Profile
   const handleSaveMt5Profile = useCallback(
-    async (profile: MT5AccountProfile, rotateToken = false): Promise<string | null> => {
+    async (profile: MT5AccountProfile, _rotateToken = false): Promise<string | null> => {
+      // Profile metadata remains local/user-preference data. Local EA secrets are managed only on the Windows bridge.
       setMt5Profile(profile);
-      const token = await getIdToken();
-      if (!token) return null;
-      const res = await fetch('/api/mt5-demo/config', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ ...profile, rotateToken }),
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      await refreshConnections();
-      return data.bridgeToken || null;
+      return null;
     },
-    [getIdToken, setMt5Profile, refreshConnections]
+    [setMt5Profile]
   );
 
   const handleDisconnectMt5 = useCallback(async () => {
-    const token = await getIdToken();
-    if (!token) return;
-    await fetch('/api/mt5-demo/disconnect', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    await refreshConnections();
-  }, [getIdToken, refreshConnections]);
+    // Clearing the in-memory pairing token closes the local browser socket. No remote broker action occurs.
+    setLocalPairingToken('');
+    setMt5Status(prev => ({...prev,connected:false,status:'DISCONNECTED',eaReportedAccount:null,
+      eaReportedPositions:[],eaReportedSymbols:{},eaReportedCandles:{M1:[],M5:[],M15:[],H1:[],H4:[]},
+      liveTradingEnabled:false,statusMessage:'Local MT5 Demo bridge disconnected by user.'}));
+  }, [setMt5Status]);
 
   const activeAlertsCount = alerts.filter((a) => a.status === 'ACTIVE').length;
   const isEmergencyHalted =
@@ -1762,6 +1756,8 @@ export default function App() {
             onSaveMt5Profile={handleSaveMt5Profile}
             onDisconnectMt5={handleDisconnectMt5}
             onOpenSignIn={() => setIsSignInModalOpen(true)}
+            localPairingToken={localPairingToken}
+            onChangeLocalPairingToken={setLocalPairingToken}
           />
         )}
       </main>
