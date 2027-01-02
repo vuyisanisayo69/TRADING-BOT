@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, Share, PlusSquare, Smartphone, CheckCircle2, X } from 'lucide-react';
+import { Download, Share, PlusSquare, CheckCircle2, X } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall.ts';
 
 interface PWAInstallButtonProps {
@@ -46,8 +46,8 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
         onClick={handleClick}
         className={`flex items-center gap-1.5 rounded-md font-mono font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
           compact
-            ? 'px-2.5 py-1.5 text-xs bg-[#131b2e] border border-cyan-700/60 text-cyan-300 hover:bg-cyan-950/60'
-            : 'px-3 py-2 text-xs bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold shadow-md shadow-cyan-600/20'
+            ? 'px-2.5 py-1.5 text-xs bg-[#131b2e] border border-amber-500/45 text-amber-300 hover:bg-amber-950/50'
+            : 'px-3 py-2 text-xs bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-bold shadow-md shadow-amber-500/20'
         }`}
         title={
           isIOS
@@ -70,7 +70,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
           >
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2 text-white font-bold text-sm">
-                <Smartphone className="w-4 h-4 text-cyan-400" />
+                <img src="/logo.png" alt="Apex Trader AI" className="w-5 h-5 rounded object-cover ring-1 ring-amber-500/40" />
                 <span>INSTALL APEX TRADER AI</span>
               </div>
               <button
@@ -89,31 +89,31 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
                 </p>
                 <div className="p-3 rounded-xl bg-[#131b2e] border border-slate-800 space-y-2.5">
                   <div className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 flex items-center justify-center font-bold shrink-0">
+                    <span className="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold shrink-0">
                       1
                     </span>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span>Open this page in Safari and tap the</span>
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700">
                         <Share className="w-3 h-3" /> Share
                       </span>
                       <span>button.</span>
                     </div>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 flex items-center justify-center font-bold shrink-0">
+                    <span className="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold shrink-0">
                       2
                     </span>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span>Scroll down and choose</span>
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700">
                         <PlusSquare className="w-3 h-3" /> Add to Home Screen
                       </span>
                       <span>.</span>
                     </div>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 flex items-center justify-center font-bold shrink-0">
+                    <span className="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold shrink-0">
                       3
                     </span>
                     <span>Tap Add in the upper-right corner to launch in standalone full-screen mode.</span>
@@ -127,12 +127,12 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
                 </p>
                 <div className="p-3 rounded-xl bg-[#131b2e] border border-slate-800 space-y-2">
                   <p>
-                    <strong className="text-cyan-300">Android (Chrome / Edge):</strong> Tap the browser menu (⋮) and select{' '}
+                    <strong className="text-amber-300">Android (Chrome / Edge):</strong> Tap the browser menu (⋮) and select{' '}
                     <span className="text-white font-semibold">Install app</span> or{' '}
                     <span className="text-white font-semibold">Add to Home screen</span>.
                   </p>
                   <p>
-                    <strong className="text-cyan-300">Desktop (Chrome / Edge):</strong> Click the install icon in the right side of the address bar.
+                    <strong className="text-amber-300">Desktop (Chrome / Edge):</strong> Click the install icon in the right side of the address bar.
                   </p>
                 </div>
               </div>
@@ -141,7 +141,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
             <button
               type="button"
               onClick={closeIOSInstructions}
-              className="w-full py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold uppercase tracking-wider cursor-pointer"
+              className="w-full py-2 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-bold uppercase tracking-wider cursor-pointer"
             >
               Got It
             </button>

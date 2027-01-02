@@ -2,7 +2,6 @@ import React from 'react';
 import {
   ShieldAlert,
   Activity,
-  TrendingUp,
   FileText,
   LineChart,
   Radio,
@@ -76,15 +75,20 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Brand & Session Status */}
         <div className="flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 via-teal-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-              <TrendingUp className="w-5 h-5 text-slate-950 font-extrabold stroke-[2.5]" />
-            </div>
+            <img
+              src="/logo.png"
+              alt="Apex Trader AI"
+              className="w-9 h-9 rounded-lg object-cover bg-[#0b0b0c] ring-1 ring-amber-500/45 shadow-lg shadow-amber-500/20 shrink-0"
+            />
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="font-extrabold text-base tracking-tight text-white font-mono whitespace-nowrap">
-                  APEX TRADER <span className="text-cyan-400">AI</span>
+                  APEX TRADER{' '}
+                  <span className="bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 bg-clip-text text-transparent">
+                    AI
+                  </span>
                 </span>
-                <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-cyan-950 text-cyan-300 border border-cyan-800/60 rounded whitespace-nowrap">
+                <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-950/60 text-amber-300 border border-amber-500/40 rounded whitespace-nowrap">
                   PRO v2.5
                 </span>
               </div>
@@ -94,7 +98,7 @@ export const Header: React.FC<HeaderProps> = ({
                   {sessionName}
                 </span>
                 <span className="text-slate-600">|</span>
-                <span className="text-cyan-300 font-mono text-[10px] font-bold">
+                <span className="text-amber-300 font-mono text-[10px] font-bold">
                   {brokerTimeUTC2 || 'UTC+2'}
                 </span>
               </div>
@@ -122,7 +126,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => setActiveTab(item.id)}
                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
+                    ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40 shadow-sm shadow-amber-500/10'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
                 }`}
               >
@@ -178,7 +182,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onResetAccount}
-              className="p-1.5 rounded-md bg-[#131b2e] border border-slate-800 text-slate-400 hover:text-cyan-300 hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
+              className="p-1.5 rounded-md bg-[#131b2e] border border-slate-800 text-slate-400 hover:text-amber-300 hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
               title="Reset Simulation Paper Account to $100,000"
             >
               <RotateCcw className="w-4 h-4" />
@@ -195,7 +199,7 @@ export const Header: React.FC<HeaderProps> = ({
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-mono font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               user
                 ? 'bg-[#131b2e] border border-emerald-700/60 text-emerald-200 hover:bg-slate-800'
-                : 'bg-[#131b2e] border border-cyan-700/60 text-cyan-300 hover:bg-cyan-950/60'
+                : 'bg-[#131b2e] border border-amber-500/50 text-amber-300 hover:bg-amber-950/50'
             }`}
             title={
               user

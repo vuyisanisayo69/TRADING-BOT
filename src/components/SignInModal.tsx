@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, LogIn, Mail, Lock, User, ShieldCheck, AlertCircle, LogOut } from 'lucide-react';
+import { X, Mail, Lock, User, ShieldCheck, AlertCircle, LogOut } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext.tsx';
 import type { MT5AccountProfile, TradingEnvironment } from '../types/trading.ts';
 
@@ -66,9 +66,11 @@ export const SignInModal: React.FC<SignInModalProps> = ({
       >
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-cyan-950 border border-cyan-700/60 flex items-center justify-center text-cyan-400">
-              <LogIn className="w-4 h-4" />
-            </div>
+            <img
+              src="/logo.png"
+              alt="Apex Trader AI"
+              className="w-9 h-9 rounded-xl object-cover bg-[#0b0b0c] ring-1 ring-amber-500/45 shadow-md shadow-amber-500/15 shrink-0"
+            />
             <div>
               <h2 className="text-sm font-bold text-white">TRADING ACCOUNT SIGN IN</h2>
               <p className="text-[11px] text-slate-400">
@@ -113,7 +115,7 @@ export const SignInModal: React.FC<SignInModalProps> = ({
                   onClose();
                   onOpenSettings();
                 }}
-                className="text-cyan-400 hover:text-cyan-300 underline mt-1 cursor-pointer"
+                className="text-amber-400 hover:text-amber-300 underline mt-1 cursor-pointer"
               >
                 Configure MT5 Demo Profile &amp; Preferences →
               </button>
@@ -144,7 +146,7 @@ export const SignInModal: React.FC<SignInModalProps> = ({
               type="button"
               disabled={submitting}
               onClick={handleGoogleSignIn}
-              className="w-full py-2.5 px-4 rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 disabled:opacity-50 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <ShieldCheck className="w-4 h-4" />
               Continue with Google Trading Account
@@ -167,7 +169,7 @@ export const SignInModal: React.FC<SignInModalProps> = ({
                 }}
                 className={`py-1.5 rounded text-[11px] font-bold cursor-pointer ${
                   mode === 'signin'
-                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                    ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
@@ -181,7 +183,7 @@ export const SignInModal: React.FC<SignInModalProps> = ({
                 }}
                 className={`py-1.5 rounded text-[11px] font-bold cursor-pointer ${
                   mode === 'register'
-                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                    ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
@@ -240,7 +242,7 @@ export const SignInModal: React.FC<SignInModalProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 rounded-lg bg-[#18233c] hover:bg-[#1e2c4a] border border-cyan-700/60 text-cyan-200 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 rounded-lg bg-[#18233c] hover:bg-[#1e2c4a] border border-amber-500/50 text-amber-200 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
               >
                 {submitting
                   ? 'Authenticating...'
